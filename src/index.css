@@ -1,0 +1,253 @@
+:root{
+    --accent: #a8d65c;
+    --accent-dark: #6fa83a;
+    --text: #f5f7f2;
+    --muted: #c3c9bd;
+}
+
+*{
+    box-sizing: border-box;
+}
+
+body{
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text);
+    background-color: #0c0d0a;
+}
+
+/* Background on its own fixed layer: background-attachment: fixed misbehaves on phones */
+body::before{
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url(./assets/background.jpeg) center / cover;
+}
+
+#root{
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container{
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 16px;
+}
+
+/* Card */
+.card{
+    width: 100%;
+    max-width: 420px;
+    padding: 36px 32px;
+    text-align: center;
+    background: rgba(16, 18, 13, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: fadeUp 0.7s ease-out backwards;
+}
+
+h1{
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 0.5px;
+    animation: fadeUp 0.6s ease-out 0.15s backwards;
+}
+
+.subtitle{
+    margin: 8px 0 28px;
+    font-size: 15px;
+    color: var(--muted);
+    animation: fadeUp 0.6s ease-out 0.25s backwards;
+}
+
+.box{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: fadeUp 0.6s ease-out 0.35s backwards;
+}
+
+/* Input */
+input{
+    width: 100%;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+}
+
+input::placeholder{
+    color: #ffffff80;
+}
+
+input:hover{
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+input:focus{
+    background: rgba(0, 0, 0, 0.5);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(168, 214, 92, 0.22);
+}
+
+/* Keep autofilled text on the dark style instead of the browser's white box */
+input:-webkit-autofill{
+    -webkit-text-fill-color: var(--text);
+    caret-color: var(--text);
+    -webkit-box-shadow: 0 0 0 100px #14160f inset;
+}
+
+/* Button */
+button{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: #14200a;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+
+button:hover{
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 24px rgba(111, 168, 58, 0.4);
+}
+
+button:active{
+    transform: translateY(0) scale(0.98);
+    transition-duration: 0.1s;
+}
+
+button:focus-visible{
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+/* Spinner */
+#loading{
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(20, 32, 10, 0.25);
+    border-top-color: #14200a;
+    animation: spin 0.8s linear infinite;
+}
+
+/* QR code */
+#codeImg{
+    width: 182px;
+    height: 182px;
+    margin: 28px auto 0;
+    padding: 16px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Download: outlined, so Create stays the main action */
+.download{
+    width: 100%;
+    margin-top: 18px;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--accent);
+    animation: fadeUp 0.4s ease-out backwards;
+}
+
+/* Footer */
+#foot{
+    padding: 0 16px 14px;
+    text-align: center;
+    animation: fadeUp 0.6s ease-out 0.45s backwards;
+}
+
+h4{
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.heart{
+    display: inline-block;
+    color: #ff4d5e;
+    animation: beat 1.4s ease-in-out infinite;
+}
+
+@keyframes fadeUp{
+    from{
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+@keyframes popIn{
+    from{
+        opacity: 0;
+        transform: scale(0.6);
+    }
+}
+
+@keyframes spin{
+    to{
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes beat{
+    15%, 45%{
+        transform: scale(1.3);
+    }
+    30%, 60%{
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 480px){
+    .card{
+        padding: 28px 20px;
+    }
+    h1{
+        font-size: 23px;
+    }
+}
+
+/* Upright phones: blurred background (oversized so the blurred edges stay off screen) */
+@media (max-width: 600px) and (orientation: portrait){
+    body::before{
+        inset: -20px;
+        filter: blur(10px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .card, h1, .subtitle, .box, #codeImg, .download, #foot, .heart{
+        animation: none;
+    }
+    input, button{
+        transition: none;
+    }
+}
