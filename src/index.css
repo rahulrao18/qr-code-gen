@@ -159,12 +159,179 @@ button:focus-visible{
 #codeImg{
     width: 182px;
     height: 182px;
-    margin: 28px auto 0;
+    display: block;
     padding: 16px;
     background: #fff;
     border-radius: 16px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: flipIn 0.9s cubic-bezier(0.34, 1.4, 0.64, 1), glow 1.6s ease-out 0.5s;
+}
+
+/* Holds the loader, the code and the sparks in one spot */
+.stage{
+    position: relative;
+    width: 182px;
+    height: 182px;
+    margin: 28px auto 0;
+}
+
+/* Building animation: tiles bursting from the centre, scan line, spinning neon border */
+.builder{
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    background: #0b0e07;
+    border-radius: 16px;
+    animation: popIn 0.35s ease-out, breathe 0.9s ease-in-out infinite alternate;
+}
+
+.builder i{
+    background: var(--accent);
+    border-radius: 3px;
+    animation: assemble 1.4s ease-in-out infinite;
+}
+
+.builder::before{
+    content: '';
+    position: absolute;
+    inset: -5px;
+    padding: 3px;
+    border-radius: 21px;
+    background: conic-gradient(from var(--spin), transparent 20%, var(--accent), #5ff0d0, transparent 80%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: orbit 1s linear infinite;
+}
+
+.builder::after{
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 3px;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 0 16px 6px rgba(168, 214, 92, 0.8);
+    animation: scan 0.9s ease-in-out infinite alternate;
+}
+
+/* Reveal: shockwave ring and sparks */
+.burst{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.burst::before{
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--accent);
+    border-radius: 16px;
+    opacity: 0;
+    animation: shockwave 0.8s ease-out 0.35s;
+}
+
+.burst i{
+    position: absolute;
+    top: calc(50% - 7px);
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--accent);
+    opacity: 0;
+    animation: spark 0.8s ease-out 0.35s;
+}
+
+.burst i:nth-child(even){
+    background: #5ff0d0;
+    animation-duration: 1s;
+}
+
+@property --spin{
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes orbit{
+    to{
+        --spin: 360deg;
+    }
+}
+
+@keyframes assemble{
+    0%, 100%{
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) rotate(180deg) scale(0.2);
+    }
+    40%, 65%{
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes breathe{
+    from{
+        box-shadow: 0 0 14px rgba(168, 214, 92, 0.25);
+    }
+    to{
+        box-shadow: 0 0 40px rgba(168, 214, 92, 0.65);
+    }
+}
+
+@keyframes scan{
+    from{
+        top: 12px;
+    }
+    to{
+        top: calc(100% - 15px);
+    }
+}
+
+@keyframes flipIn{
+    from{
+        opacity: 0;
+        transform: perspective(700px) rotateY(-180deg) scale(0.3);
+    }
+    to{
+        transform: perspective(700px) rotateY(0) scale(1);
+    }
+}
+
+@keyframes glow{
+    30%{
+        box-shadow: 0 0 45px 10px rgba(168, 214, 92, 0.75);
+    }
+}
+
+@keyframes shockwave{
+    from{
+        opacity: 1;
+        transform: scale(1);
+    }
+    to{
+        opacity: 0;
+        transform: scale(1.55);
+    }
+}
+
+@keyframes spark{
+    from{
+        opacity: 1;
+        transform: rotate(var(--angle)) translateY(-80px);
+    }
+    to{
+        opacity: 0;
+        transform: rotate(var(--angle)) translateY(-150px) scaleY(0.3);
+    }
 }
 
 /* Download: outlined, so Create stays the main action */
@@ -244,7 +411,7 @@ h4{
 }
 
 @media (prefers-reduced-motion: reduce){
-    .card, h1, .subtitle, .box, #codeImg, .download, #foot, .heart{
+    .card, h1, .subtitle, .box, #codeImg, .download, #foot, .heart, .builder, .builder i, .builder::before, .builder::after, .burst{
         animation: none;
     }
     input, button{

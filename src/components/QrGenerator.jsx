@@ -1,12 +1,27 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 const API_URL = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='
+const MIN_LOADING_MS = 1800 // long enough to see the building animation
+
+// 7x7 tiles: each flies out from the centre, rippling ring by ring
+const TILES = Array.from({ length: 49 }, (_, i) => {
+  const x = (i % 7) - 3
+  const y = Math.floor(i / 7) - 3
+  return {
+    '--x': `${x * 16}px`,
+    '--y': `${y * 16}px`,
+    animationDelay: `${Math.hypot(x, y) * 0.11 - 1.4}s`,
+  }
+})
 
 export default function QrGenerator() {
   const [input, setInput] = useState('')
   const [src, setSrc] = useState('')
   const [loading, setLoading] = useState(false)
   const [loaded, setLoaded] = useState(false)
+
+  const startedAt = useRef(0)
+  const revealTimer = useRef(null)
 
   // Handles both the button click and the Enter key
   function handleSubmit(event) {
@@ -16,14 +31,20 @@ export default function QrGenerator() {
     // The same URL won't fire onLoad again, so don't start the spinner
     if (nextSrc === src) return
 
+    clearTimeout(revealTimer.current) // drop a pending reveal of the previous code
+    startedAt.current = Date.now()
     setLoading(true)
     setLoaded(false) // hide the old code so the new one animates in
     setSrc(nextSrc)
   }
 
   function handleLoad() {
-    setLoading(false)
-    setLoaded(true)
+    const wait = MIN_LOADING_MS - (Date.now() - startedAt.current)
+
+    revealTimer.current = setTimeout(() => {
+      setLoading(false)
+      setLoaded(true)
+    }, Math.max(0, wait))
   }
 
   function handleError() {
@@ -73,14 +94,33 @@ export default function QrGenerator() {
         </form>
 
         {src && (
-          <img
-            id="codeImg"
-            src={src}
-            alt="Generated QR code"
-            style={{ display: loaded ? 'block' : 'none' }}
-            onLoad={handleLoad}
-            onError={handleError}
-          />
+          <div className="stage">
+            {loading && (
+              <div className="builder" aria-hidden="true">
+                {TILES.map((style, i) => (
+                  <i key={i} style={style} />
+                ))}
+              </div>
+            )}
+
+            <img
+              id="codeImg"
+              src={src}
+              alt="Generated QR code"
+              style={{ display: loaded ? 'block' : 'none' }}
+              onLoad={handleLoad}
+              onError={handleError}
+            />
+
+            {/* Mounted on reveal, so the sparks play once per code */}
+            {loaded && (
+              <div className="burst" aria-hidden="true">
+                {Array.from({ length: 16 }, (_, i) => (
+                  <i key={i} style={{ '--angle': `${i * 22.5}deg` }} />
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         {src && loaded && (
